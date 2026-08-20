@@ -155,7 +155,12 @@ describe('memory import --from', () => {
     mkdirSync(join(tmp, 'rules'), { recursive: true });
     // Codex rules are durable: false — they must NOT land, even under --from all.
     writeFileSync(join(tmp, 'rules', 'default.rules'), 'prefix_rule(pattern=["gh"], decision="allow")\n');
-    const { stderr } = await captureStreams(() => runMemory(['import', '--from', 'all']));
+    // Pin the repo surface to an empty directory. Without it the import also reads the
+    // CLAUDE.md of whatever checkout the suite runs in, so the count asserted below
+    // depends on the working tree rather than on the fixtures above.
+    const repo = join(tmp, 'repos', 'isolated');
+    mkdirSync(repo, { recursive: true });
+    const { stderr } = await captureStreams(() => runMemory(['import', '--from', 'all', '--repo', repo]));
     expect(stderr).toContain('2 imported from all');
     const all = listMemories();
     expect(all).toHaveLength(2);
