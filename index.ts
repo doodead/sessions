@@ -6,6 +6,7 @@ import { scanSessions } from './src/scanner';
 import { formatLine, formatLineage } from './src/display';
 import { selectSession } from './src/select';
 import { copyToClipboard } from './src/clipboard';
+import { openInBrowser } from './src/open';
 import { buildResumeCommand } from './src/search-format';
 import type { Tool } from './src/types';
 
@@ -68,8 +69,7 @@ if (command === 'report') {
     if (res.htmlPath) process.stderr.write(`wrote ${res.htmlPath}\n`);
   }
   if (res.htmlPath && !opts.out && !opts.stdout) {
-    const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
-    Bun.spawnSync([opener, res.htmlPath]);
+    openInBrowser(res.htmlPath);
   }
   process.exit(0);
 }
@@ -80,8 +80,7 @@ if (command === 'wrapped') {
   const res = await runWrapped(opts);
   if (res.htmlPath) process.stderr.write(`wrote ${res.htmlPath}\n`);
   if (res.htmlPath && !opts.out && !opts.stdout) {
-    const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
-    Bun.spawnSync([opener, res.htmlPath]);
+    openInBrowser(res.htmlPath);
   }
   process.exit(0);
 }
