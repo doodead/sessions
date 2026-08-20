@@ -438,6 +438,35 @@ bun run eval                 # Search ranking eval against the golden fixture
 
 Search ranking is gated by a frozen golden eval fixture (`src/eval/`): recall@5, MRR, and negative-abstention thresholds run in CI, and the ranking constants in `cache.ts` move only against that fixture. See [docs/EVAL.md](docs/EVAL.md) for the discipline and how to log a real miss as a new golden.
 
+### Without Bun installed
+
+`scripts/container.sh` runs the commands above in a container, so you can work on `sessions` without installing Bun (or on a platform Bun is awkward on, such as Windows):
+
+```sh
+scripts/container.sh                 # a shell in the environment — every command above then works as written
+scripts/container.sh bun run test    # one-shot; arguments pass through verbatim
+```
+
+It runs the scripts in `package.json`, not copies of them, so there is nothing to keep in sync. The image is defined by `Containerfile` and pins the same Bun version CI uses, read from `.github/workflows/ci.yml`. It defaults to `podman`; set `CONTAINER_ENGINE=docker` for Docker, and `CONTAINER_PUBLISH=4321:4321` to reach a dev server started inside the container (which also needs `--host 0.0.0.0`).
+
+Note that `node_modules` then holds Linux binaries — re-run `bun install` before using a native toolchain on a non-Linux host.
+
+#### From PowerShell, cmd, or any other shell
+
+`container.sh` is a POSIX shell script, which PowerShell and `cmd` cannot run directly. Rather than keep a second copy of it per shell, register it once as a git alias — git runs `!` aliases with its own bundled shell on every platform, so one script serves them all:
+
+```sh
+git config alias.container '!scripts/container.sh'
+```
+
+(In `cmd`, swap the single quotes for double quotes.) Then, from any shell and any subdirectory of the repo:
+
+```sh
+git container bun run test
+```
+
+The alias name is arbitrary — `git config alias.dev` works just as well. It lives in `.git/config`, so it is per-clone and never committed.
+
 ### Cross-compilation
 
 The release workflow compiles binaries for three platforms:

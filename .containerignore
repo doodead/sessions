@@ -1,0 +1,4 @@
+# Nothing is COPYed into the image — the repo arrives as a bind mount at run
+# time — so the build context can be empty. This keeps `podman build` from
+# tarring up node_modules and site/ on every rebuild.
+*
